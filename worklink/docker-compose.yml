@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    container_name: dynamodb-local
+    command: ["-jar","DynamoDBLocal.jar","-sharedDb","-dbPath","/home/dynamodblocal/data"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./docker/dynamodb:/home/dynamodblocal/data
+    working_dir: /home/dynamodblocal
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: worklink-app
+    depends_on:
+      - dynamodb-local
+    ports:
+      - "8081:8080"
+    environment:
+      # These env vars override application.yml (Spring relaxed binding):
+      APP_DYNAMODB_ENDPOINT: http://dynamodb-local:8000   # inside the compose network
+      APP_DYNAMODB_REGION: us-west-2
+      APP_DYNAMODB_TABLENAME: worklinks
+      APP_DYNAMODB_SEQTABLENAME: worklink_seq
+      TZ: America/Los_Angeles
+    # If you pass custom JVM opts:
+    # environment:
+    #   JAVA_OPTS: "-Xms256m -Xmx512m"

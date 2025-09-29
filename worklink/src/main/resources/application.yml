@@ -1,0 +1,35 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: worklink
+  # Disable SQL/JPA auto-configuration since we're using DynamoDB, not JDBC
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceTransactionManagerAutoConfiguration
+  jackson:
+    serialization:
+      INDENT_OUTPUT: true
+
+# App-specific settings (used by your DynamoDbConfig / repository)
+app:
+  dynamodb:
+    # Main table that stores your items
+    tableName: worklinks
+    # Counter table to emulate SQL AUTOINCREMENT ids (created by TableInitializer)
+    seqTableName: worklink_seq
+    # Point the SDK to your local DynamoDB (Docker)
+    endpoint: http://localhost:8000
+    # Any valid AWS region string (required by SDK even for local)
+    region: us-west-2
+
+# Optional logging tweaks (uncomment if you want more/less noise)
+#logging:
+#  level:
+#    root: INFO
+#    org.springframework.web: INFO
+#    software.amazon.awssdk: WARN
+#    com.workday.worklink: DEBUG
